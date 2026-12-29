@@ -1,0 +1,14 @@
+# Sheepfold
+
+> Sheepfold is a pastoral care app for iPhone that helps you care for the flock entrusted to you.
+
+- Website: https://sheepfold.app
+- App Store: https://apps.apple.com/us/app/sheepfold-ministry-care-app/id6741027545
+- Subscription: $14.99 per month or $149.00 per year (US), billed by Apple
+- Publisher: Zygur Technologies Corp.
+- Contact: hello [at] zygur [dot] com
+
+## Policies
+- Privacy: https://sheepfold.app/privacy
+- Terms: https://sheepfold.app/terms
+- Support: https://sheepfold.app/support

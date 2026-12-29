@@ -2,51 +2,55 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Sheepfold App</title>
+  <title>Sheepfold: Pastoral Care App</title>
   <meta content="width=device-width, initial-scale=1" name="viewport">
-  <meta name="description" content="Sheepfold is a pastoral care app.">
+  <meta name="description" content="Sheepfold helps you care for the flock entrusted to you.">
+  <meta name="theme-color" content="#000000">
   <link href="css/home.css" rel="stylesheet">
   <link href="images/favicon.ico" rel="shortcut icon" type="image/x-icon">
   <link href="images/webclip.png" rel="apple-touch-icon">
 </head>
 <body>
-  <div class="ground" aria-hidden="true"></div>
-  <nav class="nav">
-    <a href="/" aria-label="Sheepfold"><img src="images/32v2Asset-2.png" width="38" height="38" alt=""></a>
-    <div class="links"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></div>
-  </nav>
-  <header class="hero">
-    <div class="art heroArt" role="img" aria-label="A shepherdess and dog leading a flock of sheep" data-art="images/art/flock.jpg"></div>
-    <div class="heroText">
-      <p class="ref">&ldquo;Feed my sheep.&rdquo; John 21:17</p>
-      <h1>High Quality Pastoral Care App</h1>
-      <p class="lead">Sheepfold helps you care for the flock entrusted to you.</p>
-      <p><a class="cta" href="#app">See the app</a></p>
+  <main class="hero">
+    <div class="ground" aria-hidden="true"></div>
+    <div class="logo"><img src="images/32v2Asset-2.png" width="34" height="34" alt="">Sheepfold</div>
+    <div class="stage">
+      <div class="art" role="img"></div>
+      <p class="verse"></p>
     </div>
-  </header>
-  <section class="band"><blockquote><p>&ldquo;And other sheep I have, which are not of this fold: them also I must bring, and they shall hear my voice; and there shall be one fold, and one shepherd.&rdquo;</p><cite>John 10:16</cite></blockquote></section>
-  <section class="pair">
-    <div class="art " role="img" aria-label="The Good Shepherd carrying a lamb, with the flock behind" data-art="images/art/shepherd.jpg"></div>
-    <blockquote><p>&ldquo;I am the good shepherd: the good shepherd giveth his life for the sheep.&rdquo;</p><cite>John 10:11</cite></blockquote>
-  </section>
-  <section class="screens" id="app">
-    <h2>The app</h2>
-    <ul><li><img src="images/Simulator-Screenshot---iPhone-16---2024-12-15-at-21.04.01-p-500.png" loading="lazy" width="500" height="1087" alt="Sheepfold app screen"></li><li><img src="images/Simulator-Screenshot---iPhone-16---2024-12-15-at-21.04.13-p-500.png" loading="lazy" width="500" height="1087" alt="Sheepfold app screen"></li><li><img src="images/Simulator-Screenshot---iPhone-16---2024-12-15-at-21.04.18-p-500.png" loading="lazy" width="500" height="1087" alt="Sheepfold app screen"></li><li><img src="images/Simulator-Screenshot---iPhone-16---2024-12-15-at-21.04.09-p-500.png" loading="lazy" width="500" height="1087" alt="Sheepfold app screen"></li></ul>
-  </section>
-  <section class="pair">
-    <blockquote><p>&ldquo;What man of you, having an hundred sheep, if he lose one of them, doth not leave the ninety and nine in the wilderness, and go after that which is lost, until he find it?&rdquo;</p><cite>Luke 15:4</cite></blockquote>
-    <div class="art wide" role="img" aria-label="A shepherdess carrying a lamb among her sheep" data-art="images/art/lamb.jpg"></div>
-  </section>
-  <section class="end">
-    <blockquote><p>&ldquo;The Lord is my shepherd; I shall not want. He maketh me to lie down in green pastures: he leadeth me beside the still waters.&rdquo;</p><cite>Psalm 23:1&ndash;2</cite></blockquote>
-    <h2>Try It Now</h2>
-    <img src="images/appstore.png" width="179" alt="Download on the App Store">
-  </section>
-  <footer><span>Sheepfold App</span><div><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Use</a></div></footer>
+    <div class="work">
+      <div class="head">
+        <div>
+          <h1>Feed my sheep.</h1>
+          <a class="sub" href="https://apps.apple.com/us/app/sheepfold-ministry-care-app/id6741027545" target="_blank" rel="noopener">Get Sheepfold on the App Store &#8599;</a>
+        </div>
+        <p>A pastoral care app that helps you care for the flock entrusted to you.</p>
+      </div>
+      <div class="foot">
+        <span><a href="/privacy" target="_blank" rel="noopener">Privacy</a><a href="/terms" target="_blank" rel="noopener">Terms</a><a href="/support" target="_blank" rel="noopener">Support</a><a href="https://still.sh" target="_blank" rel="noopener">Still</a></span>
+        <span>&copy; 2026 Sheepfold</span>
+      </div>
+    </div>
+  </main>
   <script type="module">
     import { mount, ground } from './js/halo.js';
-    ground(document.querySelector('.ground'), [0.03, 0.07, 0.05], [0.025, 0.06, 0.042], [0.08, 0.15, 0.1]);
-    for (const el of document.querySelectorAll('[data-art]')) mount(el, 'painting', { src: el.dataset.art, cols: 460, gain: 1.25 });
+    ground(document.querySelector('.ground'), [0, 0, 0], [0, 0, 0], [0.17, 0.17, 0.17]);
+    const slides = [
+      ['flock', 'John 10:11 \u00b7 I am the good shepherd', 'A shepherdess and dog leading a flock of sheep'],
+      ['shepherd', 'Luke 15:5 \u00b7 He layeth it on his shoulders, rejoicing', 'The Good Shepherd carrying a lamb'],
+      ['lamb', 'Psalm 23:1 \u00b7 The Lord is my shepherd', 'A shepherdess carrying a lamb among her sheep'],
+    ];
+    const art = document.querySelector('.art'), verse = document.querySelector('.verse');
+    let i = 0, stop;
+    const show = () => {
+      const [name, ref, label] = slides[i++ % slides.length];
+      stop?.();
+      verse.textContent = ref;
+      art.setAttribute('aria-label', label);
+      stop = mount(art, 'painting', { src: `images/art/${name}.jpg`, cols: 460, gain: 1.25 });
+    };
+    show();
+    setInterval(show, 14000);
   </script>
 </body>
 </html>

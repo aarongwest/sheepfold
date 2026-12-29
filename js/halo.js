@@ -284,7 +284,7 @@ const NOISE =
 const VS = `
 attribute vec3 p, col, lid; attribute vec2 sg;
 uniform mat3 R[8]; uniform vec3 P[8];
-uniform vec2 res, mid; uniform float t, age, scale, size;
+uniform vec2 res, mid; uniform float t, age, scale, size, gam, base; uniform vec3 ink;
 varying vec4 c;
 ${NOISE}
 void main(){
@@ -317,14 +317,15 @@ void main(){
   float lum=max(col.r,max(col.g,col.b));
   gl_PointSize=size*(.6+lum*.7+front*s*.6)*persp;
   float glint=pow(max(0.,sin(t*(.8+s*1.7)+s*90.)),40.)*step(.94,fract(s*17.));
-  vec3 k=col/max(lum,.001)*mix(.34,1.,lum)*(.88+.24*h(vec2(s,lum)))+glint*.6;
+  // one ink: brightness becomes opacity, never a second colour
   float depth=clamp(.82+z*.5,.35,1.);
-  c=vec4(k*depth,clamp(.18+lum*.95,0.,1.)*(1.-front*.3)*step(.012,lum));
+  float al=clamp(base+pow(lum,gam)*.95+glint*.6,0.,1.);
+  c=vec4(ink,al*depth*(1.-front*.3)*step(.012,lum));
 }`;
 
 const FS =
   'precision mediump float; varying vec4 c; void main(){vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;' +
-  'float lit=1.+max(0.,.35-length(d+vec2(.14,.16)))*1.3;float a=c.a*smoothstep(.62,.28,r);gl_FragColor=vec4(min(c.rgb*lit,1.)*a,a);}';
+  'float a=c.a*smoothstep(.62,.28,r);gl_FragColor=vec4(c.rgb*a,a);}';
 
 function program(gl, vs, fs) {
   const p = gl.createProgram();
@@ -394,6 +395,10 @@ export function mount(el, name, opts = {}) {
     const piv = new Float32Array(24);
     (scene.pivots || []).forEach((v, i) => v && piv.set(v, i * 3));
     gl.uniform3fv(uP, piv);
+    const painted = name === 'painting';
+    gl.uniform3fv(U('ink'), opts.ink || [1, 1, 1]);
+    gl.uniform1f(U('gam'), opts.gam || (painted ? 2.2 : 1));
+    gl.uniform1f(U('base'), painted ? 0 : 0.18);
     const rot = new Float32Array(72);
     const fit = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
