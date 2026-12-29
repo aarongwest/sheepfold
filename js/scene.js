@@ -1,59 +1,40 @@
-// Full-page particle scene: a painted scene rebuilt as drifting white grains (WebGL),
-// the same engine as zygur.com's hero, with named parts of the picture moving.
-// mount(host, {wide: {src, parts}, tall: {src, parts}}) returns a cleanup.
-
-// motions
-const SPIN = 1, ANGEL = 2, CLOUD = 3, STAR = 4, ROCK = 5, TURN = 6, FLOCK = 7, BREATHE = 8;
+// Full-page particle scene: a painted scene rebuilt as drifting gold grains (WebGL),
+// the same engine as zygur.com's hero.
+// mount(host, {wide: {src}, tall: {src}}) returns a cleanup.
 
 const VS = `
 attribute vec4 p; // u, v, luminance, seed
-attribute float m; // which part the grain belongs to, 0 = still
-uniform vec4 uP[14]; // centre x,y, size, motion
-uniform float uW[14]; // speed or half width
-uniform vec2 res, img, off, art; uniform float t, size;
+uniform vec2 res, img, off; uniform float t, size;
 varying vec4 c;
 float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){
- float l=p.z, s=p.w, T=t-32., glow=0.;
- vec2 a=p.xy*art;
- int i=int(m+.5);
- if(i>0){
-  vec4 P=uP[i]; float w=uW[i], k=P.w; vec2 d=a-P.xy;
-  if(k<1.5){ float g=T*w*.5, cg=cos(g), sg=sin(g); a=P.xy+vec2(cg*d.x-sg*d.y, sg*d.x+cg*d.y); }
-  else if(k<2.5){ float wing=clamp((abs(d.x)-w)/220.,0.,1.);
-   a.y+=13.*sin(T*.55)+wing*wing*30.*sin(T*.6); a.x+=5.*sin(T*.27)-sign(d.x)*wing*wing*9.*(1.-cos(T*.6)); }
-  else if(k<3.5){ a.x+=w*sin(T*.13+a.y*.012); a.y+=w*.3*sin(T*.19+a.x*.008); }
-  else if(k<4.5){ float q=sin(T*1.1+w); a=P.xy+d*(1.+.09*q); glow=max(0.,q)*.45; }
-  else if(k<5.5){ vec2 e=d/P.z; float cl=sqrt(max(.0004,1.-e.y*e.y));
-   float lon=asin(clamp(e.x/cl,-1.,1.))+w*sin(T*.22); a.x=P.x+P.z*cl*sin(lon); }
-  else if(k<6.5){ vec2 e=d/P.z; float dome=max(0.,1.-dot(e,e)), turn=.5-.5*cos(T*.3); a+=vec2(-1.,.4)*w*dome*turn; }
-  else if(k<7.5){ float q=floor(a.x/110.)*2.3+floor(a.y/90.); a.y+=w*sin(T*.9+q); a.x+=w*.5*sin(T*.4+q); }
-  else { a=P.xy+d*(1.+w*sin(T*1.1)); }
- }
- vec2 uv=a/art, q=p.xy*vec2(1.78,1.);
- float ang=n(q*3.2+vec2(t*.025,-t*.018))*12.566;
- float front=0.;
+ float l=p.z, s=p.w;
+ vec2 uv=p.xy, q=p.xy*vec2(1.78,1.);
+ // slow flow field; a travelling front lifts grains off and lets them settle back
+ float ang=n(q*3.2+vec2(t*.07,-t*.05))*12.566;
+ float front=smoothstep(.56,.86,n(q*1.7+vec2(-t*.11,t*.03)));
  vec2 flow=vec2(cos(ang),sin(ang));
- float drift=.001;
+ float drift=.0015+front*front*(.02+.07*s*s);
  vec2 px=off+uv*img+flow*drift*img.y;
  px.x+=sin(t*.23)*(l-.45)*img.y*.018;
  px.y-=front*s*s*img.y*.025;
  gl_Position=vec4(px.x/res.x*2.-1.,1.-px.y/res.y*2.,0,1);
- float spark=pow(max(0.,sin(t*(.35+s*.4)+s*90.)),6.)*step(.95,fract(s*17.))*.4;
- gl_PointSize=max(2.5,size*(.7+l*.65)*(.85+.3*fract(s*11.3))*(1.+spark*.5+glow*.4));
- float a0=clamp((.16+l*.95)*(.6+.8*h(vec2(s,l)))+spark+glow,0.,1.);
- vec3 k=mix(vec3(.45,.29,.11),vec3(.89,.72,.40),smoothstep(.17,.7,l));
+ gl_PointSize=size*(.55+l*.75+front*s*.5);
+ // gold dust: bronze shadows to champagne lights, silver flecks, sparkles
+ vec3 k=mix(vec3(.30,.18,.07),vec3(.84,.63,.31),smoothstep(.17,.7,l));
  k=mix(k,vec3(1.,.91,.70),smoothstep(.62,.98,l));
- k*=.7+.6*h(vec2(s,l));
- k=mix(k,vec3(.88,.92,1.)*(.5+l*.7),step(.88,fract(s*53.1)));
+ k*=.55+.9*h(vec2(s,l));
+ k=mix(k,vec3(.88,.92,1.)*(.4+l*.75),step(.88,fract(s*53.1)));
+ float spark=pow(max(0.,sin(t*(1.2+s*2.6)+s*90.)),18.)*step(.88,fract(s*17.));
  k+=spark*vec3(.95,.9,.78);
- c=vec4(min(k,1.),a0*.9*(1.-smoothstep(.56,.98,px.y/res.y)));
+ gl_PointSize*=(.75+.5*fract(s*11.3))*(1.+spark*1.4);
+ c=vec4(k,clamp(.3+l*.85+spark,0.,1.)*(1.-front*.3)*(1.-smoothstep(.56,.98,px.y/res.y)));
 }`;
 
 const FS = `precision mediump float; varying vec4 c; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard;
- float a=c.a*smoothstep(.5,.15,r); gl_FragColor=vec4(c.rgb*a,a); }`;
+ float lit=1.+max(0.,.35-length(d+vec2(.14,.16)))*1.3; float a=c.a*smoothstep(.65,.3,r); gl_FragColor=vec4(min(c.rgb*lit,1.)*a,a); }`;
 
 function canvas(el) {
   const cv = document.createElement('canvas');
@@ -93,18 +74,6 @@ function animate(cv, fit, draw) {
   return () => { cancelAnimationFrame(raf); size.disconnect(); view.disconnect(); };
 }
 
-// a part is {c:[x,y], r:radius | [inner,outer] | box:[x0,y0,x1,y1] | el:[rx,ry], move, w}; first match wins
-function partOf(parts, x, y) {
-  for (let k = 0; k < parts.length; k++) {
-    const q = parts[k];
-    if (q.box) { if (x >= q.box[0] && x <= q.box[2] && y >= q.box[1] && y <= q.box[3]) return k + 1; continue; }
-    if (q.el) { if (Math.hypot((x - q.c[0]) / q.el[0], (y - q.c[1]) / q.el[1]) < 1) return k + 1; continue; }
-    const d = Math.hypot(x - q.c[0], y - q.c[1]);
-    if (Array.isArray(q.r) ? d >= q.r[0] && d < q.r[1] : d < q.r) return k + 1;
-  }
-  return 0;
-}
-
 export function mount(host, art) {
   const cv = canvas(host);
   const gl = cv.getContext('webgl', { antialias: false });
@@ -113,18 +82,16 @@ export function mount(host, art) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const U = {};
-  for (const k of ['uP', 'uW', 'res', 'img', 'off', 'art', 't', 'size']) U[k] = gl.getUniformLocation(prog, k);
+  for (const k of ['res', 'img', 'off', 't', 'size']) U[k] = gl.getUniformLocation(prog, k);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  for (const [name, len, at] of [['p', 4, 0], ['m', 1, 16]]) {
-    const loc = gl.getAttribLocation(prog, name);
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, len, gl.FLOAT, false, 20, at);
-  }
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 16, 0);
   let count = 0, cols = 0, cur = null, stop = null, gone = false;
   const pics = {};
 
   // one grain per ~2 device px
-  function sample(pic, parts, n) {
+  function sample(pic, n) {
     cols = n;
     const rows = Math.round(n * pic.height / pic.width);
     const c = document.createElement('canvas');
@@ -136,9 +103,9 @@ export function mount(host, art) {
       const o = (j * n + i) * 4, l = (d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11) / 215;
       if (l < 0.17 || (l < 0.3 && Math.random() > 0.5)) continue; // ground stays empty
       const px = i + Math.random(), py = j + Math.random();
-      out.push(px / n, py / rows, Math.min(l, 1), Math.random(), partOf(parts, px / n * pic.width, py / rows * pic.height));
+      out.push(px / n, py / rows, Math.min(l, 1), Math.random());
     }
-    count = out.length / 5;
+    count = out.length / 4;
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
   }
 
@@ -159,16 +126,7 @@ export function mount(host, art) {
     const n = Math.round(Math.max(500, Math.min(iw / 2.1, 1500)));
     if (view !== cur || Math.abs(n - cols) > cols * 0.1) {
       cur = view;
-      sample(pic, view.parts, n);
-      const P = new Float32Array(56), W = new Float32Array(14);
-      view.parts.forEach((q, i) => {
-        const at = q.c || [0, 0];
-        P.set([at[0], at[1], Array.isArray(q.r) ? q.r[1] : q.r || 1, q.move], (i + 1) * 4);
-        W[i + 1] = q.w;
-      });
-      gl.uniform4fv(U.uP, P);
-      gl.uniform1fv(U.uW, W);
-      gl.uniform2f(U.art, pic.width, pic.height);
+      sample(pic, n);
     }
     gl.uniform2f(U.res, w, h);
     gl.uniform2f(U.img, iw, ih);
@@ -185,23 +143,6 @@ export function mount(host, art) {
 }
 
 export const scene = {
-  wide: { src: 'images/scene/wide.jpg', parts: [
-      {c: [1142, 150], r: 85, move: STAR, w: 0},
-      {c: [840, 420], r: 150, move: TURN, w: 18},
-      {c: [871, 230], r: 122, move: ROCK, w: .13},
-      {box: [612, 325, 1045, 924], move: 0, w: 0},
-      {c: [95, 370], el: [120, 200], move: CLOUD, w: 4},
-      {box: [0, 610, 1660, 924], move: FLOCK, w: 6},
-      {box: [0, 0, 1660, 450], move: CLOUD, w: 14},
-    ] },
-  tall: { src: 'images/scene/tall.jpg', parts: [
-      {c: [387, 150], r: 95, move: STAR, w: 0},
-      {c: [515, 760], r: 95, move: BREATHE, w: .02},
-      {c: [420, 780], r: 125, move: TURN, w: 16},
-      {c: [200, 92], r: 79, move: ROCK, w: .3},
-      {box: [260, 665, 640, 1330], move: 0, w: 0},
-      {c: [730, 710], el: [110, 170], move: CLOUD, w: 4},
-      {box: [0, 1100, 840, 1576], move: FLOCK, w: 6},
-      {box: [0, 60, 840, 600], move: CLOUD, w: 14},
-    ] },
+  wide: { src: 'images/scene/wide.jpg' },
+  tall: { src: 'images/scene/tall.jpg' },
 };
