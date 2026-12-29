@@ -258,12 +258,16 @@ function painting(img, opts) {
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const px = i + Math.random(), py = j + Math.random();
     const ex = (px / cols) * 2 - 1, ey = (py / rows) * 2 - 1;
-    const edge = 1 - smooth(0.62, 1.08, Math.pow(Math.abs(ex) ** 3 + Math.abs(ey) ** 3, 1 / 3) + rnd(-0.12, 0.12));
+    const edge = 1 - smooth(0.34, 1.08, Math.pow(Math.abs(ex) ** 3 + Math.abs(ey) ** 3, 1 / 3) + rnd(-0.12, 0.12));
     if (edge <= 0.02) continue;
     const o = j * cols * 4 + i * 4;
     const l = (d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11) / 255;
     const k = [0, 1, 2].map((n) => Math.min(1, (d[o + n] / 255) * gain * edge));
     out.push(ex, -ey * half, (l - 0.45) * 0.14, k[0], k[1], k[2], Math.random(), 0, 0, 0, 0);
+  }
+  for (let i = 0; i < 9000; i++) {
+    const l = rnd(0.3, 0.75);
+    out.push(rnd(-3.4, 3.4), rnd(-1.4, 1.4) * Math.max(half, 1.2), rnd(-0.1, 0.1), l, l, l, Math.random(), 0, 0, 0, 0);
   }
   return { data: out, reach: 1.02, box: [1, half], pose: (t) => [ry(Math.sin(t * 0.17) * 0.07)] };
 }
@@ -406,9 +410,12 @@ export function mount(el, name, opts = {}) {
       if (!cv.width || !cv.height) return;
       gl.viewport(0, 0, cv.width, cv.height);
       const [bw, bh] = scene.box || [scene.reach, scene.reach];
-      const scale = scene.box ? Math.min(cv.width / 2 / bw, cv.height / 2 / bh) : Math.min(cv.width, cv.height) / 2 / scene.reach;
+      const w = cv.width, h = cv.height;
+      const scale = scene.box
+        ? Math.min((w / 2 / bw) * 1.3, (h * 1.06) / 2 / bh)
+        : (Math.min(Math.max(w, h * 0.6), h) / 2 / scene.reach) * 1.08;
       gl.uniform2f(U('res'), cv.width, cv.height);
-      gl.uniform2f(U('mid'), cv.width / 2, cv.height / 2);
+      gl.uniform2f(U('mid'), w / 2, h * (scene.box ? 0.49 : 0.41));
       gl.uniform1f(U('scale'), scale);
       // grain size follows how big the art is on screen
       gl.uniform1f(U('size'), scene.box ? (2 * scale) / (opts.cols || 420) * 1.25 : Math.max(1.3 * dpr, scale * 0.0062));
