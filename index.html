@@ -5,17 +5,16 @@
   <title>Sheepfold: Pastoral Care App</title>
   <meta content="width=device-width, initial-scale=1" name="viewport">
   <meta name="description" content="Sheepfold helps you care for the flock entrusted to you.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#040a1c">
   <link href="css/home.css" rel="stylesheet">
   <link href="images/favicon.ico" rel="shortcut icon" type="image/x-icon">
   <link href="images/webclip.png" rel="apple-touch-icon">
 </head>
 <body>
   <main class="hero">
-    <div class="ground" aria-hidden="true"></div>
     <div class="logo"><img src="images/32v2Asset-2.png" width="34" height="34" alt="">Sheepfold</div>
     <div class="stage">
-      <div class="art" role="img"></div>
+      <div class="art" role="img" aria-label="A shepherd carrying a lamb on his shoulders, leading a flock of sheep under the moon"></div>
       <p class="verse"></p>
     </div>
     <div class="work">
@@ -33,22 +32,16 @@
     </div>
   </main>
   <script type="module">
-    import { mount, ground } from './js/halo.js';
-    ground(document.querySelector('.ground'), [0, 0, 0], [0, 0, 0], [0.17, 0.17, 0.17]);
-    const slides = [
-      ['flock', 'John 10:11 \u00b7 I am the good shepherd', 'A shepherdess and dog leading a flock of sheep'],
-      ['shepherd', 'Luke 15:5 \u00b7 He layeth it on his shoulders, rejoicing', 'The Good Shepherd carrying a lamb'],
-      ['lamb', 'Psalm 23:1 \u00b7 The Lord is my shepherd', 'A shepherdess carrying a lamb among her sheep'],
+    import { mount, scene } from './js/scene.js';
+    mount(document.querySelector('.art'), scene);
+    const refs = [
+      'John 10:11 \u00b7 I am the good shepherd',
+      'Luke 15:5 \u00b7 He layeth it on his shoulders, rejoicing',
+      'Psalm 23:1 \u00b7 The Lord is my shepherd',
     ];
-    const art = document.querySelector('.art'), verse = document.querySelector('.verse');
-    let i = 0, stop;
-    const show = () => {
-      const [name, ref, label] = slides[i++ % slides.length];
-      stop?.();
-      verse.textContent = ref;
-      art.setAttribute('aria-label', label);
-      stop = mount(art, 'painting', { src: `images/art/${name}.jpg`, cols: 460, gain: 1.25 });
-    };
+    const verse = document.querySelector('.verse');
+    let i = 0;
+    const show = () => { verse.textContent = refs[i++ % refs.length]; };
     show();
     setInterval(show, 14000);
   </script>

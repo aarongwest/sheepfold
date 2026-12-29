@@ -1,11 +1,11 @@
 /* two colours only: black ground, white everything else */
-.hero { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 460px; overflow: hidden; background: #000; color: #fff; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.hero { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100vh; height: 100svh; min-height: 460px; overflow: hidden; background: #040a1c; color: #e3c27d; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .hero .ground { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .hero a { color: inherit; }
-.hero a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.hero a:focus-visible { outline: 2px solid #e3c27d; outline-offset: 4px; }
 .logo { align-self: flex-start; display: flex; align-items: center; gap: 12px; margin: clamp(20px, 3vw, 44px); margin-bottom: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
 .logo img { height: 30px; width: auto; }
-.art { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 42%, rgba(0, 0, 0, .22) 66%, transparent 88%); mask-image: linear-gradient(to bottom, #000 42%, rgba(0, 0, 0, .22) 66%, transparent 88%); }
+.art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .work { width: min(100% - 48px, 1440px); margin: 0 auto; padding-bottom: 24px; }
 .verse { width: min(100% - 48px, 1440px); margin: auto auto 16px; min-height: 3.2em; font-size: 12px; letter-spacing: .12em; line-height: 1.6; text-transform: uppercase; text-align: center; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
@@ -24,10 +24,10 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: #000; color: #fff; }
-.ground canvas, .art canvas { display: block; width: 100%; height: 100%; }
+body { margin: 0; background: #040a1c; color: #e3c27d; }
+.art canvas { display: block; width: 100%; height: 100%; }
 .foot { display: flex; justify-content: space-between; gap: 12px; }
 .foot a { margin-right: 14px; }
 .stage { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
-.verse, .work { text-shadow: 0 0 14px #000, 0 0 4px #000; }
+.logo, .verse, .work { text-shadow: 0 0 18px #040a1c, 0 0 10px #040a1c, 0 0 3px #040a1c; }
 .stage { justify-content: flex-end; }
