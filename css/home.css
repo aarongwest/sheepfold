@@ -31,3 +31,4 @@ body { margin: 0; background: #040a1c; color: #e3c27d; }
 .stage { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
 .logo, .verse, .work { text-shadow: 0 0 18px #040a1c, 0 0 10px #040a1c, 0 0 3px #040a1c; }
 .stage { justify-content: flex-end; }
+.verse { text-shadow: 0 0 2px #040a1c, 0 0 4px #040a1c, 0 0 4px #040a1c, 0 0 8px #040a1c, 0 0 8px #040a1c, 0 0 16px #040a1c, 0 0 16px #040a1c; }
