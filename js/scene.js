@@ -7,7 +7,7 @@
 const VS = `
 attribute vec4 p; // u, v, luminance, seed
 attribute float m; // 0 still, else the part it belongs to
-uniform vec4 A[8], B[8]; // cx, cy, kind, amp / speed, a, b, tilt
+uniform vec4 A[16], B[16]; // cx, cy, kind, amp / speed, a, b, tilt
 uniform vec2 art;
 uniform vec2 res, img, off; uniform float t, size;
 varying vec4 c;
@@ -120,7 +120,7 @@ export function mount(host, art) {
 
   // one grain per ~2 device px
   function sample(pic, n, parts) {
-    const A = new Float32Array(32), B = new Float32Array(32);
+    const A = new Float32Array(64), B = new Float32Array(64);
     parts.forEach((q, k) => {
       A.set([...q.c, q.kind, q.amp], k * 4 + 4);
       B.set([q.speed, ...(q.ab || [1, 1]), q.tilt || 0], k * 4 + 4);
@@ -181,8 +181,12 @@ export function mount(host, art) {
 
 export const scene = {
   wide: {
-    src: 'images/scene/wide.jpg',
+    src: 'images/scene/wide.jpg?v=sky',
     parts: [
+      {kind:3,c:[300,105],amp:22,speed:0.35,poly:[177,35,423,35,423,176,177,176]},
+      {kind:2,c:[235,335],amp:18,speed:0.7,poly:[67,164,403,164,403,507,67,507]},
+      {kind:2,c:[1340,340],amp:18,speed:1.0,poly:[1232,244,1448,244,1448,437,1232,437]},
+      {kind:1,c:[1500,500],amp:0.13,speed:0.5,poly:[1397,443,1603,443,1603,557,1397,557]},
       {kind:4,c:[1420,115],amp:0.22,speed:1.1,poly:[1335,15,1500,15,1500,215,1335,215]},
       {kind:1,c:[130,900],amp:0.04,speed:0.6,poly:[5,722,295,722,295,924,5,924]},
       {kind:1,c:[430,905],amp:-0.035,speed:0.47,poly:[292,708,588,708,588,924,292,924]},
@@ -191,8 +195,11 @@ export const scene = {
     ],
   },
   tall: {
-    src: 'images/scene/tall.jpg',
+    src: 'images/scene/tall.jpg?v=sky',
     parts: [
+      {kind:3,c:[320,95],amp:18,speed:0.35,poly:[212,33,428,33,428,158,212,158]},
+      {kind:2,c:[140,720],amp:14,speed:0.7,poly:[22,600,258,600,258,841,22,841]},
+      {kind:2,c:[690,285],amp:14,speed:1.0,poly:[612,215,768,215,768,355,612,355]},
       {kind:4,c:[725,153],amp:0.22,speed:1.1,poly:[640,40,812,40,812,280,640,280]},
       {kind:1,c:[50,1320],amp:0.045,speed:0.6,poly:[0,1160,185,1160,185,1300,0,1300]},
       {kind:1,c:[110,1470],amp:-0.035,speed:0.47,poly:[80,1305,310,1305,310,1475,80,1475]},

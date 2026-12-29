@@ -33,8 +33,8 @@
     </div>
   </main>
   <script type="module">
-    import { mount, scene } from './js/scene.js?v=parts';
-    import { ground } from './js/ground.js';
+    import { mount, scene } from './js/scene.js?v=sky';
+    import { ground } from './js/ground.js?v=sky';
     mount(document.querySelector('.art'), scene);
     ground(document.querySelector('.ground'));
     const refs = [
