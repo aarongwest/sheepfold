@@ -6,8 +6,8 @@
 .logo { align-self: flex-start; display: flex; align-items: center; gap: 12px; margin: clamp(20px, 3vw, 44px); margin-bottom: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; text-decoration: none; }
 .logo img { height: 30px; width: auto; }
 .art { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.work { width: min(100% - 48px, 1440px); margin: 0 auto; padding-bottom: 24px; }
-.verse { width: min(100% - 48px, 1440px); margin: auto auto 16px; min-height: 3.2em; font-size: 12px; letter-spacing: .12em; line-height: 1.6; text-transform: uppercase; text-align: center; }
+.work { width: calc(100% - 2 * clamp(20px, 3vw, 44px)); margin: 0 auto; padding-bottom: 24px; }
+.verse { width: calc(100% - 2 * clamp(20px, 3vw, 44px)); margin: auto auto 16px; min-height: 3.2em; font-size: 12px; letter-spacing: .12em; line-height: 1.6; text-transform: uppercase; text-align: center; }
 .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
 .head h1 { margin: 0; max-width: 17ch; font-size: clamp(34px, 5vw, 76px); font-weight: 700; line-height: .98; letter-spacing: -.045em; }
 .head p { margin: 0; max-width: 290px; text-align: right; font-size: 12px; letter-spacing: .12em; line-height: 1.6; text-transform: uppercase; }
@@ -16,7 +16,6 @@
 .foot p { margin: 0 0 6px; }
 .foot a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 800px) {
-  .work, .verse { width: calc(100% - 32px); }
   .head { flex-direction: column; align-items: flex-start; gap: 14px; }
   .head p { text-align: left; }
   .sub { margin-top: 12px; }
