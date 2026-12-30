@@ -56,6 +56,8 @@ export function ground(host) {
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   var T = gl.getUniformLocation(prog, 't'), C = gl.getUniformLocation(prog, 'cell');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0;
+  // no graphics chip: draw one still frame, a moving one would lock up the page
+  reduce = reduce || (function (d) { return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); })(gl.getExtension('WEBGL_debug_renderer_info'));
   function draw(ms) { gl.uniform1f(T, ms / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function loop(ms) { draw(ms); raf = requestAnimationFrame(loop); }
   function fit() {

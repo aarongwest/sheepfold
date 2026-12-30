@@ -83,12 +83,22 @@ function inside(p, x, y) {
 }
 
 // draws while on screen; one still frame for reduced motion
+let lowRes = false; // set when there is no graphics chip
+
 function animate(cv, fit, draw) {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const gl = cv.getContext('webgl');
+  // no graphics chip: draw one still frame, a moving one would lock up the page
+  const soft = (!!gl && (function (d) { return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gl.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); })(gl.getExtension('WEBGL_debug_renderer_info')));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || soft;
+  let drawn = '';
+  lowRes = soft;
   let raf = 0, seen = true;
   const loop = (ms) => { draw(ms / 1000 + 32); raf = requestAnimationFrame(loop); };
   const run = () => {
     cancelAnimationFrame(raf);
+    const box = cv.clientWidth + 'x' + cv.clientHeight;
+    if (soft && box === drawn) return; // each frame costs seconds here
+    drawn = box;
     fit();
     if (reduce) draw(52);
     else if (seen) raf = requestAnimationFrame(loop);
@@ -152,7 +162,7 @@ export function mount(host, art) {
   }
 
   function fit() { // cover, top
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = lowRes ? 1 : Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
     if (!w || !h) return;
     const view = w / h < 0.85 ? art.tall : art.wide, pic = load(view.src);
