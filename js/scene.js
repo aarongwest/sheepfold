@@ -181,7 +181,7 @@ export function mount(host, art) {
 
 export const scene = {
   wide: {
-    src: 'images/scene/wide.jpg?v=sky2',
+    src: 'images/scene/wide.webp',
     parts: [
       {kind:3,c:[300,105],amp:22,speed:0.35,poly:[177,35,423,35,423,176,177,176]},
       {kind:2,c:[235,335],amp:18,speed:0.7,poly:[67,164,403,164,403,507,67,507]},
@@ -195,7 +195,7 @@ export const scene = {
     ],
   },
   tall: {
-    src: 'images/scene/tall.jpg?v=sky',
+    src: 'images/scene/tall.webp',
     parts: [
       {kind:3,c:[320,95],amp:18,speed:0.35,poly:[212,33,428,33,428,158,212,158]},
       {kind:2,c:[140,720],amp:14,speed:0.7,poly:[22,600,258,600,258,841,22,841]},
